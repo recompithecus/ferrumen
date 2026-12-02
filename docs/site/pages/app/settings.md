@@ -29,7 +29,7 @@ rex::Result<void> MyApp::OnConfigure(rex::SettingsRegistry& settings) {
 
 `SettingsRegistry::Register` fails when one of its full names is already registered or is an [old name](#old-names). Destroying a settings class removes its settings from the registry.
 
-A path setting can refer to another setting by writing its name in braces, such as `{app.root}`. `Get()` replaces the reference with the current value of that setting. When a name in braces is not a setting, `Get()` stops replacing there, and that name and every reference after it in the value stay as written. For example, `app.log_root` defaults to `{app.root}/logs`, so a player who moves `app.root` also moves the log folder.
+A path setting can refer to another setting by writing its name in braces, such as `{app.root}`. `Get()` replaces the reference with the current value of that setting. When a name in braces is not a setting, `Get()` stops replacing there, and that name and every reference after it in the value stay as written. For example, `app.log_root` defaults to `{app.user_root}/logs`, so a player who moves `app.user_root` also moves the log folder.
 
 ### Traits
 
@@ -165,7 +165,7 @@ An action that your program declares in `GetActions`, such as `--version`, is no
 
 ### Config File
 
-Every app reads the TOML file at `app.config_file`, `{app.root}/{app.name}.toml` by default.
+Every app reads the TOML file at `app.config_file`, `{app.user_root}/{app.name}.toml` by default.
 
 - `--config_file` or `--app.config_file` replaces the path.
 - An empty path reads no file.

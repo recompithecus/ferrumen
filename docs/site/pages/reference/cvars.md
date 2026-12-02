@@ -43,8 +43,8 @@ Every program has these settings. `App` declares `app.name`, `app.root`, `app.lo
 |---|---|---|---|---|
 | `app.name` | `string` | `""` | init only | Base name of the default config file and the log file. Passed to the `App` constructor and never written to the config file. |
 | `app.root` | `path` | `""` | init only | Base folder that the other default paths start from. Empty means the executable folder. |
-| `app.config_file` | `path` | `"{app.root}/{app.name}.toml"` | init only | Config file loaded at startup. |
-| `app.log_root` | `path` | `"{app.root}/logs"` | init only | Log folder. |
+| `app.config_file` | `path` | `"{app.user_root}/{app.name}.toml"` | init only | Config file loaded at startup. |
+| `app.log_root` | `path` | `"{app.user_root}/logs"` | init only | Log folder. |
 | `app.user_root` | `path` | `"{app.root}/user"` | init only | Saves and per player data. |
 | `app.cache_root` | `path` | `""` | init only | Shader and pipeline caches. Empty keeps none. |
 | `app.single_instance` | `string` | `""` | init only | A lock name. A second copy with the same name fails to start. Empty turns the check off. |
