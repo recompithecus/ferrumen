@@ -8,6 +8,7 @@
 #include <format>
 #include <string>
 
+#include <rex/logging/log_category.h>
 #include <rex/platform.h>
 #include <rex/platform/file.h>
 #include <rex/platform/process.h>
@@ -52,14 +53,14 @@ namespace {
 
 std::string ExitMessage(rex::kernel::TitleExitReason reason) {
   switch (reason) {
-    case rex::kernel::TitleExitReason::kNormalExit:
-      return "The title has exited.";
     case rex::kernel::TitleExitReason::kHardExit:
       return "The title returned to the dashboard.";
     case rex::kernel::TitleExitReason::kTitleDataError:
       return "The title could not read its data from the disc.";
     case rex::kernel::TitleExitReason::kBugCheck:
       return "The title stopped with a system error.";
+    case rex::kernel::TitleExitReason::kNormalExit:
+      break;
   }
   return "The title has exited.";
 }
@@ -174,6 +175,11 @@ void TitleApp::OnTitleExit(rex::kernel::TitleExitReason reason) {
   }
   if (IsShutdownRequested() || !GetUI().HasWindow()) {
     ::rex::app::RequestShutdown(0);
+    return;
+  }
+  if (reason == rex::kernel::TitleExitReason::kNormalExit) {
+    // The guest's worker threads can continue after the entry thread returns.
+    REXLOG_INFO("Guest main thread exited; keeping application open.");
     return;
   }
   GetUI().ShowPrompt(
