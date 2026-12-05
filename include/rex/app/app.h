@@ -76,7 +76,7 @@ class REX_APP_API App : public SettingOwner {
   REX_SETTING(std::filesystem::path, root, "",
               "Folder the app keeps its files in, the folder of the executable when empty",
               kInitOnly);
-  REX_SETTING(std::filesystem::path, log_root, "{app.root}/logs", "Log folder", kInitOnly);
+  REX_SETTING(std::filesystem::path, log_root, "{app.user_root}/logs", "Log folder", kInitOnly);
   REX_SETTING(std::string, single_instance, "",
               "Lock name only one running copy may hold, empty for none", kInitOnly);
 

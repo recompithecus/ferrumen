@@ -1927,7 +1927,7 @@ REX_TEST_CASE("settings: load refuses app.config_file and the setting is never s
   CHECK(std::ranges::count_if(lines, [](const std::string& line) {
           return Contains(line, "app.config_file cannot be set from the config file");
         }) == 2);
-  CHECK(REX_PATHS().config_file.Get() == app.folder / "harness.toml");
+  CHECK(REX_PATHS().config_file.Get() == app.folder / "user" / "harness.toml");
   CHECK(REX_PATHS().config_file.GetConstraints().no_save);
   app.Finish();
 }

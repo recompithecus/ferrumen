@@ -28,8 +28,8 @@ struct Expected {
 constexpr Expected kSettings[] = {
     {"app.name", ""},
     {"app.root", ""},
-    {"app.config_file", "{app.root}/{app.name}.toml"},
-    {"app.log_root", "{app.root}/logs"},
+    {"app.config_file", "{app.user_root}/{app.name}.toml"},
+    {"app.log_root", "{app.user_root}/logs"},
     {"app.user_root", "{app.root}/user"},
     {"app.cache_root", "{app.user_root}/cache"},
     {"app.single_instance", ""},
