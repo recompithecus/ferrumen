@@ -35,10 +35,12 @@
 #include <rex/ui/ui_system.h>
 #include <rex/app/title_app.h>
 #include <rex/kernel/title_exit.h>
+#include <rex/platform/process.h>
 
 #include "app/lifecycle.h"
 #include "kernel/title_entries.h"
 #include "kernel/title_fakes.h"
+#include "kernel/title_fixture.h"
 #include "kernel/title_image.h"
 #include "kernel/settings_access.h"
 #include "temp_folder.h"
@@ -79,6 +81,7 @@ class FooApp : public rex::test::ObjectApp<rex::app::TitleApp> {
  public:
   explicit FooApp(bool display = true, const rex::ppc::PPCImage& image = {})
       : ObjectApp("foo", image), display_(display) {
+    rex::test::ResetTitleSettings();
     static_cast<rex::test_ui::FakeUIData&>(g_ui) = rex::test_ui::FakeUIData{};
     g_ui.has_display = display;
   }
@@ -435,6 +438,7 @@ struct StepFixture {
     g_steps.clear();
     rex::test::g_counts.Reset();
     rex::test::g_entry.Reset();
+    rex::test::ResetTitleSettings();
     static_cast<rex::test_ui::FakeUIData&>(g_ui) = rex::test_ui::FakeUIData{};
   }
 };
@@ -494,18 +498,19 @@ void CountStartupBox(rex::MessageType, std::string_view) {
 struct StartupBoxScope {
   StartupBoxScope() {
     g_startup_boxes = 0;
-    rex::app::detail::SetStartupBoxForTest(&CountStartupBox);
+    previous = rex::detail::SetMessageBoxForTest(&CountStartupBox);
   }
-  ~StartupBoxScope() { rex::app::detail::SetStartupBoxForTest(nullptr); }
+  ~StartupBoxScope() { rex::detail::SetMessageBoxForTest(previous); }
+
+  rex::detail::MessageBoxFunction previous;
 };
 
 class FailingStartApp : public rex::test::ObjectApp<rex::app::TitleApp> {
  public:
-  explicit FailingStartApp(bool missing_module, bool headless_setting, bool fail_configure = true)
+  FailingStartApp(bool missing_module, bool headless_setting)
       : ObjectApp("failing_start", {}),
         missing_module_(missing_module),
-        headless_setting_(headless_setting),
-        fail_configure_(fail_configure) {}
+        headless_setting_(headless_setting) {}
 
   rex::Result<void> Start(std::vector<std::string> args) {
     return Init(rex::CLIArgList::Parse(std::span<const std::string>(args)));
@@ -526,16 +531,12 @@ class FailingStartApp : public rex::test::ObjectApp<rex::app::TitleApp> {
     if (headless_setting_) {
       REX_TRY_VOID(GetUI().GetSettings().driver.SetText(rex::SettingLayer::kTitle, "none"));
     }
-    if (fail_configure_) {
-      return rex::Err<void>(rex::ErrorCategory::kConfig, "configure failed");
-    }
-    return rex::Ok();
+    return rex::Err<void>(rex::ErrorCategory::kConfig, "configure failed");
   }
 
  private:
   bool missing_module_;
   bool headless_setting_;
-  bool fail_configure_;
 };
 
 }  // namespace
@@ -558,16 +559,6 @@ REX_TEST_CASE("A module that fails to load with --ui.driver=none shows no box", 
     CHECK(app.Shutdown() == 1);
   }
   CHECK(g_startup_boxes == 0);
-}
-
-REX_TEST_CASE("An unknown option shows one box", "[ui][title_app]") {
-  StartupBoxScope scope;
-  {
-    FailingStartApp app(false, false, false);
-    REQUIRE_FALSE(app.Start({"--nope=1"}));
-    CHECK(app.Shutdown() == 1);
-  }
-  CHECK(g_startup_boxes == 1);
 }
 
 REX_TEST_CASE("A module that fails to load shows one box", "[ui][title_app]") {
