@@ -462,7 +462,8 @@ REX_TEST_CASE_METHOD(Fixture, "single_instance from the config file holds the lo
   REQUIRE(held);
   TestApp app;
   {
-    std::ofstream out(app.folder.path / "app_test.toml");
+    std::filesystem::create_directories(app.folder.path / "user");
+    std::ofstream out(app.folder.path / "user" / "app_test.toml");
     out << "[app]\nsingle_instance = \"rex-app-test-file\"\n";
   }
   REQUIRE_FALSE(app.Init(Args()));
