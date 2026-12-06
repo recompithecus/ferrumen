@@ -68,7 +68,7 @@ class LineSink final : public rex::log::ILogSink {
 std::vector<std::filesystem::path> LogFiles(const std::filesystem::path& folder) {
   std::vector<std::filesystem::path> files;
   std::error_code ec;
-  for (const auto& entry : std::filesystem::directory_iterator(folder / "logs", ec)) {
+  for (const auto& entry : std::filesystem::directory_iterator(folder / "user" / "logs", ec)) {
     files.push_back(entry.path());
   }
   std::ranges::sort(files);

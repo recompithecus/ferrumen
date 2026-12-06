@@ -9,12 +9,12 @@ The `app.*` settings are [`kInitOnly`](../app/settings.md#traits), so they are f
 | Setting | Default | Holds |
 |---|---|---|
 | `app.root` | The [app folder](#app-folder) | The files of the program. |
-| `app.config_file` | `{app.root}/{app.name}.toml` | The config file. |
-| `app.log_root` | `{app.root}/logs` | The log files. |
+| `app.config_file` | `{app.user_root}/{app.name}.toml` | The config file. |
+| `app.log_root` | `{app.user_root}/logs` | The log files. |
 | `app.user_root` | `{app.root}/user` | Saves, content packages and profile data. |
 | `app.cache_root` | `{app.user_root}/cache` | The shader and pipeline caches. |
 
-A default in braces refers to another setting and takes its value. Because the config file, the logs and the user folder default to paths under `{app.root}`, changing `app.root` moves all three. `app.name` holds the name that the program passes to the `App` constructor, and it is never saved to the config file.
+A default in braces refers to another setting and takes its value. The config file, the logs and the caches default to paths under `{app.user_root}`. Changing `app.user_root` moves all three. The default user folder is under `{app.root}`. `app.name` holds the name that the program passes to the `App` constructor, and it is never saved to the config file.
 
 `App` declares `app.root` and `app.log_root`. `PathSettings`, which `REX_PATHS()` returns, declares `app.config_file`, `app.user_root` and `app.cache_root`.
 

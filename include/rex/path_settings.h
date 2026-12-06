@@ -22,7 +22,7 @@ class REX_API PathSettings final : public SettingOwner {
  public:
   PathSettings();
 
-  REX_SETTING(std::filesystem::path, config_file, "{app.root}/{app.name}.toml", "Config file",
+  REX_SETTING(std::filesystem::path, config_file, "{app.user_root}/{app.name}.toml", "Config file",
               kInitOnly, kNoSave);
   REX_SETTING(std::filesystem::path, user_root, "{app.root}/user", "Saves and per player data",
               kInitOnly);
