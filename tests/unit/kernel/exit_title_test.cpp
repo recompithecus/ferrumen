@@ -17,7 +17,7 @@
 #include "kernel/title_state.h"
 #include "kernel/title_fixture.h"
 
-REX_TEST_CASE("ReportTitleExit calls the callback once with the first reason",
+REX_TEST_CASE("A terminal title exit suppresses later reports",
               "[kernel][title_exit]") {
   rex::kernel::TitleRuntime runtime{rex::ppc::PPCImage{}};
   std::vector<rex::kernel::TitleExitReason> seen;
@@ -51,13 +51,19 @@ REX_TEST_CASE("an old guard does not clear a newer title exit callback", "[kerne
   CHECK(second_calls == 1);
 }
 
-REX_TEST_CASE("IsTitleLaunched follows the launch and exit reports", "[kernel][title_exit]") {
+REX_TEST_CASE("A main thread return does not hide a later terminal exit", "[kernel][title_exit]") {
+  using rex::kernel::TitleExitReason;
   rex::kernel::TitleRuntime runtime{rex::ppc::PPCImage{}};
+  std::vector<TitleExitReason> seen;
+  auto exit_guard = runtime.OnTitleExit([&](TitleExitReason reason) { seen.push_back(reason); });
   CHECK_FALSE(StateOf(runtime).IsTitleLaunched());
   StateOf(runtime).ReportTitleLaunched();
   CHECK(StateOf(runtime).IsTitleLaunched());
-  StateOf(runtime).ReportTitleExit(rex::kernel::TitleExitReason::kNormalExit);
+  StateOf(runtime).ReportTitleExit(TitleExitReason::kNormalExit);
+  CHECK(StateOf(runtime).IsTitleLaunched());
+  StateOf(runtime).ReportTitleExit(TitleExitReason::kHardExit);
   CHECK_FALSE(StateOf(runtime).IsTitleLaunched());
+  CHECK(seen == std::vector<TitleExitReason>{TitleExitReason::kNormalExit, TitleExitReason::kHardExit});
 }
 
 REX_TEST_CASE("IsTitleLaunched is false inside the exit callback", "[kernel][title_exit]") {

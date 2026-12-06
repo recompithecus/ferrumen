@@ -31,8 +31,9 @@ namespace rex::app {
  * An app that runs a title. REX_TITLE_APP calls Init, LaunchTitle, Run and Shutdown in order. A
  * project with an installer or a launcher uses REX_TITLE_APP_MAIN, calling RunFrame until it is
  * ready to launch. LaunchTitle and UnloadTitle may run any number of times, each launch from a
- * fresh mapping. When the title exits on its own the app asks the player to restart it or exit, or
- * shuts down when headless. Every step and hook runs on the UI thread that called Init.
+ * fresh mapping. When the main guest thread returns, the app keeps its window open. Other title
+ * exits offer a restart or exit. A headless app shuts down. Every step and hook runs on the UI
+ * thread that called Init.
  */
 class REX_APP_API TitleApp : public App {
  public:
@@ -71,7 +72,7 @@ class REX_APP_API TitleApp : public App {
    */
   [[nodiscard]] virtual Result<void> OnTitleLaunch(rex::kernel::TitleRuntime& title);
 
-  /** The title exited on its own. The default asks the player to restart or exit. */
+  /** The title exited on its own. The default keeps the window open on a normal exit. */
   virtual void OnTitleExit(rex::kernel::TitleExitReason reason);
 
   /** Runs the title until it exits or shutdown is requested. */
