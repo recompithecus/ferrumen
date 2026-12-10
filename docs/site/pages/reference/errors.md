@@ -151,7 +151,7 @@ When the title exits with no window open, or after a shutdown request, the reaso
 | Normal exit or hard exit | 0 |
 | Title data error or bug check | 1 |
 
-With a window open, the user gets a prompt to restart or exit, and the code is 0 for either answer. When the user restarts and the new launch fails, the code is 1.
+With a window open, a normal exit (the main guest thread returned) keeps the app running with no prompt. After another exit the user gets a prompt to restart or exit, and the code is 0 for either answer. When the user restarts and the new launch fails, the code is 1.
 
 ### The rexglue Tool
 
