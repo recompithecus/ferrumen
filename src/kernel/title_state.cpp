@@ -628,8 +628,10 @@ void TitleState::ReportTitleExit(TitleExitReason reason) {
   if (title_exit_reported_) {
     return;
   }
-  title_exit_reported_ = true;
-  title_launched_.store(false, std::memory_order_release);
+  if (reason != TitleExitReason::kNormalExit) {
+    title_exit_reported_ = true;
+    title_launched_.store(false, std::memory_order_release);
+  }
   if (title_exit_callback_) {
     title_exit_callback_(reason);
   }
