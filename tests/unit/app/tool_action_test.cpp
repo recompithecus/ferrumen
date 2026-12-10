@@ -79,10 +79,10 @@ bool HasNoRequirements(const rex::AppSysRequirements& needs) {
 std::vector<std::filesystem::path> LogFiles(const std::filesystem::path& root) {
   std::vector<std::filesystem::path> files;
   std::error_code error;
-  if (!std::filesystem::exists(root / "logs", error)) {
+  if (!std::filesystem::exists(root / "user" / "logs", error)) {
     return files;
   }
-  for (const auto& entry : std::filesystem::directory_iterator(root / "logs")) {
+  for (const auto& entry : std::filesystem::directory_iterator(root / "user" / "logs")) {
     files.push_back(entry.path());
   }
   return files;

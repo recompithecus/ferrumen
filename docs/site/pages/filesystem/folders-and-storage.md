@@ -12,7 +12,7 @@ The `app.*` settings choose the folders of the program. They are [`kInitOnly`](.
 - `app.user_root` is the folder of the saves, content packages and profile data. See [Saves and Content](#saves-and-content).
 - `app.cache_root` is the folder of the shader and pipeline caches and of `game_writes`, which takes the writes to a package or disc image game until exit. See [Shader Cache](#shader-cache) and [Writes to a Package or Disc Image](filesystem.md#writes-to-a-package-or-disc-image).
 
-The defaults of the other four start from `app.root`, and a change of `app.root` moves all four. The default config file is named after `app.name`, the name that the program passes to the `App` constructor.
+The default user folder starts from `app.root`. The defaults of the config file, the log folder and the cache folder start from `app.user_root`, so a change of `app.user_root` moves all three, and a change of `app.root` moves all four. The default config file is named after `app.name`, the name that the program passes to the `App` constructor.
 
 From code, `app.root` and `app.log_root` are members of your `App`. `app.config_file`, `app.user_root` and `app.cache_root` are members of `REX_PATHS()`. For example, `REX_PATHS().user_root.Get()` returns the user folder.
 

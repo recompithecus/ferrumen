@@ -264,7 +264,7 @@ class RestartApp final : public ActionApp {
 };
 
 std::filesystem::path LogFile(const std::filesystem::path& root) {
-  for (const auto& entry : std::filesystem::directory_iterator(root / "logs")) {
+  for (const auto& entry : std::filesystem::directory_iterator(root / "user" / "logs")) {
     return entry.path();
   }
   return {};
@@ -464,7 +464,8 @@ REX_TEST_CASE_METHOD(Fixture, "single_instance from the config file holds the lo
   REQUIRE(held);
   TestApp app;
   {
-    std::ofstream out(app.folder.path / "app_test.toml");
+    std::filesystem::create_directories(app.folder.path / "user");
+    std::ofstream out(app.folder.path / "user" / "app_test.toml");
     out << "[app]\nsingle_instance = \"rex-app-test-file\"\n";
   }
   REQUIRE_FALSE(app.Init(Args()));
@@ -528,9 +529,24 @@ REX_TEST_CASE_METHOD(Fixture, "Init names the log after the app", "[app][app]") 
   TestApp app;
   REQUIRE(app.Init(Args()));
   const std::filesystem::path file = LogFile(app.folder.path);
-  REQUIRE(file.parent_path() == app.folder.path / "logs");
+  REQUIRE(file.parent_path() == app.folder.path / "user" / "logs");
   REQUIRE(file.filename().string().starts_with("app_test_"));
   app.Shutdown();
+}
+
+REX_TEST_CASE_METHOD(Fixture, "The user data root contains the config and logs", "[app][app]") {
+  TestApp app;
+  const auto user = app.folder.path / "account";
+  std::filesystem::create_directory(user);
+  std::ofstream(user / "app_test.toml") << "[log]\nfile_name = \"account\"\n";
+
+  REQUIRE(app.Init(Args({"--user_data_root=" + user.string()})));
+  REQUIRE(std::filesystem::is_directory(user / "logs"));
+  const std::filesystem::directory_iterator logs(user / "logs");
+  REQUIRE(logs != std::filesystem::directory_iterator{});
+  CHECK(logs->path().filename().string().starts_with("account_"));
+  CHECK_FALSE(std::filesystem::exists(app.folder.path / "logs"));
+  REQUIRE(app.Shutdown() == 0);
 }
 
 REX_TEST_CASE_METHOD(Fixture, "A failed relaunch reaches the log before logging shuts down",
