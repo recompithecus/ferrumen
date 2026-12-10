@@ -171,8 +171,7 @@ class REX_KERNEL_API TitleRuntime final : public rex::NonCopyable {
   bool IsAudioPaused() const;
 
   /**
-   * Sets the function called when the main thread returns or the title terminates.
-   * A main thread return can be followed by a terminal exit from another guest thread.
+   * Sets the function called on the thread that exited the title.
    *
    * @param callback Function receiving the reason. A new callback replaces the earlier one.
    * @return The guard. Destroying it removes the callback. It must not be destroyed from inside

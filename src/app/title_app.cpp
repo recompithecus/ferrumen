@@ -213,7 +213,6 @@ void TitleApp::OnTitleExit(rex::kernel::TitleExitReason reason) {
     return;
   }
   if (reason == rex::kernel::TitleExitReason::kNormalExit) {
-    // The guest's worker threads can continue after the entry thread returns.
     REXLOG_INFO("Guest main thread exited; keeping application open.");
     return;
   }

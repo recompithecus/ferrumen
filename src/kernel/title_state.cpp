@@ -629,7 +629,6 @@ void TitleState::ReportTitleExit(TitleExitReason reason) {
     return;
   }
   if (reason != TitleExitReason::kNormalExit) {
-    // Returning from the main thread must not hide a later exit by another guest thread.
     title_exit_reported_ = true;
     title_launched_.store(false, std::memory_order_release);
   }
