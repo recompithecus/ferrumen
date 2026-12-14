@@ -102,6 +102,7 @@ class FooApp : private rex::test::CodeHolder, public rex::test::ObjectApp<rex::a
   }
 
   std::filesystem::path game_root;
+  using rex::app::TitleApp::OnTitleExit;
 
  protected:
   rex::AppSysRequirements GetRequirements() const override {
@@ -150,6 +151,16 @@ bool PumpUntil(FooApp& app, const std::function<bool()>& ready) {
 }
 
 }  // namespace
+
+REX_TEST_CASE("Returning from the guest main thread keeps the window open", "[ui][title_app]") {
+  FooApp app;
+  REQUIRE(Open(app));
+  app.OnTitleExit(rex::kernel::TitleExitReason::kNormalExit);
+  REQUIRE(app.RunFrame());
+  CHECK(app.GetUI().HasWindow());
+  CHECK_FALSE(app.GetUI().HasDialogs());
+  REQUIRE(app.Shutdown() == 0);
+}
 
 REX_TEST_CASE("A title window opens and Shutdown closes it", "[ui][title_app]") {
   FooApp app;
